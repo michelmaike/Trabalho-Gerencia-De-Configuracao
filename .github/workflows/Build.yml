@@ -1,0 +1,38 @@
+# Nome do arquivo: build.yml
+name: Build do Projeto Java com Maven
+
+# Tarefa 2: Integração com o SCV (Roda no push)
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. Pega o código do repositório
+    - name: 1. Checkout do código
+      uses: actions/checkout@v3
+
+    # 2. Configura o ambiente Java
+    - name: 2. Configurar o ambiente Java (JDK 11)
+      uses: actions/setup-java@v3
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+
+    # 3. Tarefa 3: Re-compilação mínima (Cache)
+    - name: 3. Usar Cache do Maven
+      uses: actions/cache@v3
+      with:
+        path: ~/.m2/repository
+        key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+        restore-keys: |
+          ${{ runner.os }}-maven-
+
+    # 4. Tarefa 1: Execução do Script de Construção
+    - name: 4. Construir com Maven
+      run: mvn -B package --file pom.xml
